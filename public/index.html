@@ -3,91 +3,146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#faf2d9">
-    <title>レシピ制作室</title>
-    <style>
-        body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #4b3728; background: #faf2d9; }
-        h1 { font-size: 1.4rem; }
-        ul { list-style: none; padding: 0; }
-        li { padding: 12px 0; border-bottom: 1px solid #e8dbc0; }
-        a { font-size: 1.1rem; text-decoration: none; color: #805638; }
-        a:hover { color: #65432c; }
-        .app-count { display: inline-grid; min-width: 22px; height: 22px; margin-left: 5px; place-items: center; border-radius: 50%; background: #805638; color: #fffdf6; font-size: 12px; }
-    </style>
+    <meta name="theme-color" content="#101722">
+    <title>魔法事故調査局</title>
+    <link rel="stylesheet" href="incident.css">
 </head>
 <body>
-    <h1>レシピ制作室</h1>
-    <ul id="appList"></ul>
+    <main id="top" class="app-shell">
+        <header class="hero">
+            <a class="bureau-mark" href="#top" aria-label="ページの先頭へ戻る">MA</a>
+            <div class="hero-copy">
+                <p class="eyebrow">ARCANE INCIDENT BUREAU <span>・ CASE FILES</span></p>
+                <h1>魔法事故調査局</h1>
+                <p class="hero-description">現場を調べ、証言を集め、魔法事故の真相を報告してください。</p>
+            </div>
+            <div class="hero-stamp" aria-hidden="true"><span>機密</span><b>調査記録</b></div>
+        </header>
 
-    <script>
-        // サーバーから .html ファイルの一覧を取得してリンクを表示する
-        async function loadPages() {
-            const response = await fetch('/api/pages');
-            const files = await response.json();
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
 
-            const list = document.getElementById('appList');
-            if (files.length === 0) {
-                list.innerHTML = '<li>public/ に .html ファイルがありません。</li>';
-                return;
-            }
+        <section id="welcomePanel" class="welcome-panel">
+            <div class="welcome-copy">
+                <p class="section-kicker">新規調査</p>
+                <h2>次の事件を受任する</h2>
+                <p>現場と関係者を調べて証拠を集め、事故の原因と解決方法を報告しましょう。</p>
+            </div>
+            <form id="caseForm" class="case-form">
+                <label for="caseRequest">事件の希望テーマ <span>任意</span></label>
+                <div class="case-form-row">
+                    <input id="caseRequest" name="caseRequest" type="text" maxlength="120" placeholder="例：王立図書館で起きた時間魔法の事故">
+                    <button id="createCaseButton" class="primary-button" type="submit">事件ファイルを作成 <span aria-hidden="true">→</span></button>
+                </div>
+                <p>空欄のままでも事件を作成できます。</p>
+            </form>
+        </section>
 
-            files.forEach(name => {
-                const li = document.createElement('li');
-                const a = document.createElement('a');
-                a.href = name;
-                a.textContent = name === 'recipe.html'
-                    ? 'レシピをつくる'
-                    : name === 'my-list.html'
-                        ? 'マイリスト'
-                        : name === 'shopping-list.html'
-                            ? '買い物リスト'
-                            : name === 'meal-plan.html'
-                                ? '週刊献立表'
-                                : name;
-                if (name === 'my-list.html' || name === 'shopping-list.html') {
-                    const badge = document.createElement('span');
-                    badge.className = 'app-count';
-                    badge.dataset.countKind = name === 'my-list.html' ? 'saved' : 'shopping';
-                    a.appendChild(badge);
-                }
-                li.appendChild(a);
-                list.appendChild(li);
-            });
-            updateCounts();
-        }
+        <section id="caseWorkspace" class="case-workspace" hidden>
+            <div class="case-topline">
+                <div class="case-label"><span class="case-dot"></span> 調査中の事件</div>
+                <button id="newCaseButton" class="text-button" type="button">＋ 新しい事件</button>
+            </div>
 
-        function updateCounts() {
-            document.querySelectorAll('[data-count-kind="saved"]').forEach((badge) => {
-                badge.textContent = String(countSavedRecipes());
-            });
-            document.querySelectorAll('[data-count-kind="shopping"]').forEach((badge) => {
-                badge.textContent = String(countPendingShoppingItems());
-            });
-        }
+            <article class="briefing-card">
+                <div class="briefing-heading">
+                    <div>
+                        <p id="caseTheme" class="case-theme"></p>
+                        <h2 id="caseTitle"></h2>
+                    </div>
+                    <span class="file-number" id="fileNumber"></span>
+                </div>
+                <div class="briefing-body">
+                    <div>
+                        <h3>調査依頼</h3>
+                        <p id="caseBriefing"></p>
+                    </div>
+                    <div class="incident-note">
+                        <h3><span aria-hidden="true">✦</span> 事故の状況</h3>
+                        <p id="incidentDescription"></p>
+                    </div>
+                </div>
+            </article>
 
-        function countSavedRecipes() {
-            try {
-                const saved = JSON.parse(localStorage.getItem('recipe-bookmarks-v1') || '[]');
-                return Array.isArray(saved) ? saved.length : 0;
-            } catch {
-                return 0;
-            }
-        }
+            <section class="investigation-section" aria-labelledby="investigationHeading">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">現場調査</p>
+                        <h2 id="investigationHeading">調査先を選ぶ</h2>
+                    </div>
+                    <p id="progressSummary" class="progress-summary"></p>
+                </div>
+                <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+                <div class="target-columns">
+                    <section class="target-group" aria-labelledby="locationsHeading">
+                        <div class="target-group-heading"><span class="target-icon">⌖</span><div><h3 id="locationsHeading">現場</h3><p>場所を調べる</p></div></div>
+                        <div id="locationList" class="target-list"></div>
+                    </section>
+                    <section class="target-group" aria-labelledby="peopleHeading">
+                        <div class="target-group-heading"><span class="target-icon">◉</span><div><h3 id="peopleHeading">関係者</h3><p>質問を選ぶ</p></div></div>
+                        <div id="peopleList" class="target-list"></div>
+                    </section>
+                </div>
+            </section>
 
-        function countPendingShoppingItems() {
-            try {
-                const items = JSON.parse(localStorage.getItem('recipe-shopping-list-v1') || '[]');
-                return Array.isArray(items) ? items.filter(item => item && item.checked !== true).length : 0;
-            } catch {
-                return 0;
-            }
-        }
+            <section class="clues-section" aria-labelledby="cluesHeading">
+                <div class="section-heading compact-heading">
+                    <div>
+                        <p class="section-kicker">調査記録</p>
+                        <h2 id="cluesHeading">集めた手がかり <span id="clueCount" class="count-badge">0</span></h2>
+                    </div>
+                    <p class="section-aside">事実を並べて、つながりを見つけましょう。</p>
+                </div>
+                <div id="clueList" class="clue-list"></div>
+                <p id="emptyClues" class="empty-clues">まだ手がかりはありません。調査先を選んで情報を集めてください。</p>
+            </section>
 
-        window.addEventListener('storage', (event) => {
-            if (event.key === 'recipe-bookmarks-v1' || event.key === 'recipe-shopping-list-v1') updateCounts();
-        });
+            <section id="reportSection" class="report-section" aria-labelledby="reportHeading">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">最終報告</p>
+                        <h2 id="reportHeading">事故の真相を報告する</h2>
+                    </div>
+                    <p class="section-aside">原因と、事故を収束させる方法を記入してください。</p>
+                </div>
+                <form id="reportForm" class="report-form">
+                    <label for="theory">事故の原因 <span>必須</span></label>
+                    <textarea id="theory" name="theory" rows="3" maxlength="1200" required placeholder="何が起きて事故につながったのか、根拠とあわせて記入してください。"></textarea>
+                    <label for="resolution">解決方法 <span>必須</span></label>
+                    <textarea id="resolution" name="resolution" rows="3" maxlength="1200" required placeholder="事故を収束させ、再発を防ぐにはどうすればよいでしょうか？"></textarea>
+                    <div class="report-footer">
+                        <p id="reportHint">手がかりを2件以上集めると報告を提出できます。</p>
+                        <button id="submitReportButton" class="primary-button report-button" type="submit" disabled>調査報告を提出 <span aria-hidden="true">→</span></button>
+                    </div>
+                </form>
+            </section>
 
-        loadPages();
-    </script>
+            <section id="resultSection" class="result-section" aria-labelledby="resultHeading" hidden>
+                <div class="result-banner">
+                    <span class="result-seal" aria-hidden="true">✦</span>
+                    <div><p class="section-kicker">調査報告の判定</p><h2 id="resultHeading"></h2></div>
+                    <div class="score-mark"><strong id="resultScore"></strong><span>点</span></div>
+                </div>
+                <p id="resultFeedback" class="result-feedback"></p>
+                <div class="assessment-grid">
+                    <article><h3>原因の推理</h3><p id="causeAssessment"></p></article>
+                    <article><h3>解決案</h3><p id="resolutionAssessment"></p></article>
+                </div>
+                <details class="truth-reveal" open>
+                    <summary>事件の真相と手がかりの解説</summary>
+                    <div class="truth-content">
+                        <div class="truth-row"><h3>事故の原因</h3><p id="truthCause"></p></div>
+                        <div class="truth-row"><h3>事故の経緯</h3><p id="truthExplanation"></p></div>
+                        <div class="truth-row"><h3>解決方法</h3><p id="truthResolution"></p></div>
+                        <div class="truth-row"><h3>事故の時系列</h3><p id="truthTimeline"></p></div>
+                        <div class="truth-row"><h3>手がかりの意味</h3><ul id="clueExplanations"></ul></div>
+                    </div>
+                </details>
+                <button id="resultNewCaseButton" class="primary-button result-new-case" type="button">次の事件を受任 <span aria-hidden="true">→</span></button>
+            </section>
+        </section>
+
+        <footer class="page-footer"><span>魔法事故調査局 <b>・</b> 調査記録はこのブラウザーに保存されます</span></footer>
+    </main>
+    <script src="incident.js"></script>
 </body>
 </html>

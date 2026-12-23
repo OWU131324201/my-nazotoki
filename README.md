@@ -66,7 +66,7 @@ Visit `http://localhost:8080`
 ### Architecture
 
 ```
-Client (recipe.html) → POST /api/ → server.js → LLM → Response
+Client (index.html) → POST /api/ → server.js → LLM → Response
                                      ↓
                               prompt.md (template)
 ```
@@ -114,15 +114,14 @@ Format: JSON array
 
 ## Example Applications
 
-### 1. Recipe Generator (Included)
+### 1. 魔法事故調査局
 
 **Files:**
-- `prompt.md` - Defines recipe generation rules and JSON output
-- `public/recipe.html` - Recipe input form and results
-- `public/my-list.html` - Saved recipes
-- `public/recipe.css` - Recipe app styles
+- `prompt.md` - Defines case creation, investigation, and report-evaluation modes
+- `public/index.html` - Investigation and report screen, served at the site root
+- `public/incident.js` / `public/incident.css` - Case progress, saved clues, and interface
 
-**Usage:** Enter ingredients, cuisine (Japanese, Western, or Chinese), servings, and a time limit to generate three recipes. Regenerate individual suggestions, then search saved recipes and organize them with tags and notes.
+**Usage:** Generate a fictional magical accident, choose locations to inspect or questions to ask, then submit a cause and resolution. Case progress is saved in the browser; the API supplies the case, selected findings, and report evaluation.
 
 ### 2. Translation App (Example)
 
@@ -180,10 +179,9 @@ generic-webapi/
 ├── package.json       # Dependencies
 ├── .env.example       # Environment variables template
 ├── public/            # Static files
-│   ├── recipe.html   # Recipe generator
-│   ├── my-list.html  # Saved recipes
-│   ├── recipe.css    # Recipe app styles
-│   └── index.html    # App links
+│   ├── index.html    # Magic incident investigation app and default page
+│   ├── incident.js   # Case and investigation flow
+│   ├── incident.css  # Incident investigation styles
 └── README.md         # This file
 ```
 
